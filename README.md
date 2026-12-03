@@ -6,7 +6,19 @@ A Streamlit inventory dashboard for Madison's resale business.
 
 Use Python 3.12, install dependencies with `python -m pip install -r requirements.txt`, and launch with `python -m streamlit run app.py`. The Model and CSV preview work before Google is connected.
 
-## Connect Google Sheets
+## Connect with a downloaded Google OAuth client (Web or Desktop)
+
+Enable the Google Sheets API. For a Web client, add `http://localhost:8765/` under Authorized redirect URIs in Google Auth Platform → Clients. For an External app in Testing, add the consenting Google account as a test user. Google normally expires testing-mode refresh tokens for Sheets after seven days.
+
+From the repository folder, install requirements and run the following on your own computer:
+
+```powershell
+python setup_oauth.py "$HOME/Downloads/YOUR_CLIENT_FILE.json" "YOUR_SPREADSHEET_URL"
+```
+
+Sign in with an account that can edit the spreadsheet. The helper creates .streamlit/secrets.toml with the OAuth client ID, client secret, refresh token and sheet settings. Edit inventory_tab if necessary. If the file already exists, use --output with a new private path. For Community Cloud, paste the generated TOML into app Settings → Secrets. Limit app access to trusted users because every viewer uses the consenting account's sheet permissions through the app. Keep both files out of GitHub.
+
+## Alternatively, connect with a service account
 
 1. Enable the Google Sheets and Google Drive APIs in your Google Cloud project. Create a service account and a JSON key.
 2. Share the spreadsheet with the service account's client_email as Editor.

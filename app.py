@@ -2,6 +2,7 @@ import csv
 from datetime import datetime, timezone
 from io import StringIO
 
+from google.oauth2.credentials import Credentials
 import gspread
 import pandas as pd
 import streamlit as st
@@ -47,7 +48,16 @@ if config:
     try:
         if source.casefold() == target.casefold():
             raise ValueError("Choose different inventory and snapshot worksheet names.")
-        book = gspread.service_account_from_dict(dict(st.secrets["gcp_service_account"])).open_by_key(config["spreadsheet_id"])
+        if "google_oauth" in st.secrets:
+            oauth = st.secrets["google_oauth"]
+            credentials = Credentials(
+                token=None, client_id=oauth["client_id"], client_secret=oauth["client_secret"],
+                refresh_token=oauth["refresh_token"], token_uri="https://oauth2.googleapis.com/token",
+            )
+            client = gspread.authorize(credentials)
+        else:
+            client = gspread.service_account_from_dict(dict(st.secrets["gcp_service_account"]))
+        book = client.open_by_key(config["spreadsheet_id"])
     except Exception as exc:
         st.warning(f"Google connection unavailable ({type(exc).__name__}). Check secrets and sharing.")
 
